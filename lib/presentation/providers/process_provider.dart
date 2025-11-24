@@ -1,61 +1,63 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/infrastructure/datasource/isar_datasource.dart';
-import '../../domain/entities/proceso.dart';
+import 'package:troqueles_sw/domain/entities/proceso.dart';
+import 'package:troqueles_sw/infrastructure/datasource/sqlite/sqlite_datasource.dart';
 
-final selectedProcesoProvider = StateProvider<Proceso?>((ref) => null);
+class ProcesoNotifier extends StateNotifier<List<Proceso>> {
+  final SqliteDatasource _sqlite;
 
-class TroquelNotifierInProceso extends StateNotifier<List<Proceso>> {
-  final IsarDatasource _isarDatasource;
+  ProcesoNotifier(this._sqlite) : super(const []);
 
-  TroquelNotifierInProceso(this._isarDatasource) : super([]);
-
-  // Inicializar y cargar troqueles por máquina
-  Future<void> loadTroquelesInProcces() async {
-    final todosLosProcesos = await _isarDatasource.getAllTroquelesInProcess();
-    state = todosLosProcesos.where((proceso) => proceso.estado != Estado.completado).toList();
-  }
-
-  // Agregar un nuevo troquel
-  Future<void> addTroquelInProceso(Proceso proceso) async {
-    await _isarDatasource.addNewTroquelInProcess([proceso]);
-    await loadTroquelesInProcces(); // Recargar los troqueles por máquina
-  }
-
-  Future<void> getAllTroquelesInProcess() async {
-    await _isarDatasource.getAllTroquelesInProcess();
-    await loadTroquelesInProcces();
-  }
-
-  Future<void> searchTroquelInProcess(String proceso) async {
-    final result = await _isarDatasource.getTroquelInProcess(proceso);
-    if (result != null) {
-      state = [result]; // Actualiza el estado con el troquel encontrado
+  Future<void> loadProcesos({Estado? estado}) async {
+    if (estado == null) {
+      state = await _sqlite.getAllTroquelesInProcess();
     } else {
-      state = []; // Limpia el estado si no se encuentra el troquel
+      state = await _sqlite.getTroquelesByEstado(estado);
     }
   }
 
-  // Actualizar un troquel existente
-  Future<void> updateTroquel(Proceso proceso) async {
-    await _isarDatasource.updatedTroquelInProcess(proceso);
-    await loadTroquelesInProcces(); // Recargar los troqueles por máquina
+  Future<void> loadEnProceso() => loadProcesos(estado: Estado.enProceso);
+
+  Future<void> addProceso(Proceso p) async {
+    await _sqlite.addNewTroquelInProcess([p]);
+    await loadEnProceso();
   }
 
-  // Eliminar un troquel por ID
-  Future<void> deleteTroquelInProcees(int id) async {
-    await _isarDatasource.deleteTroquelInProcees(id);
-    await loadTroquelesInProcces(); // Recargar los troqueles por máquina
+  Future<void> updateProceso(Proceso p) async {
+    await _sqlite.updatedTroquelInProcess(p);
+    await loadEnProceso();
   }
 
-  // Método para actualizar el orden de los procesos
-  void updateProcesosOrder(List<Proceso> nuevosProcesos) {
-    state = nuevosProcesos; // Actualiza el estado con la nueva lista ordenada
+  Future<void> updateEstado(Proceso p, Estado nuevo) async {
+    final actualizado = Proceso(
+      ntroquel: p.ntroquel,
+      fechaIngreso: p.fechaIngreso,
+      fechaEstimada: p.fechaEstimada,
+      planta: p.planta,
+      cliente: p.cliente,
+      maquina: p.maquina,
+      ingeniero: p.ingeniero,
+      observaciones: p.observaciones,
+      estado: nuevo,
+    )..isarId = p.isarId;
+
+    await _sqlite.updatedTroquelInProcess(actualizado);
+    await loadEnProceso();
+  }
+
+  Future<void> deleteProceso(int id) async {
+    await _sqlite.deleteTroquelInProcees(id);
+    await loadEnProceso();
+  }
+
+  Future<void> searchByNumero(String numero) async {
+    final todos = await _sqlite.getAllTroquelesInProcess();
+    state = todos.where((p) => p.ntroquel.contains(numero)).toList();
   }
 }
 
-// Provider de TroquelNotifier
-final troquelProviderInProceso =
-    StateNotifierProvider<TroquelNotifierInProceso, List<Proceso>>((ref) {
-  final isarDatasource = IsarDatasource();
-  return TroquelNotifierInProceso(isarDatasource);
+final procesoProvider =
+    StateNotifierProvider<ProcesoNotifier, List<Proceso>>((ref) {
+  return ProcesoNotifier(SqliteDatasource.instance);
 });
+
+final selectedProcesoProvider = StateProvider<Proceso?>((_) => null);

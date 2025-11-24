@@ -2,22 +2,21 @@ import 'package:go_router/go_router.dart';
 import 'package:troqueles_sw/presentation/screens/login/loginScreen.dart';
 import 'package:troqueles_sw/presentation/screens/navigation/navigation_screen.dart';
 import 'package:troqueles_sw/presentation/screens/home_screen.dart';
-
-enum UserType { operario, jefe }
+import 'package:troqueles_sw/presentation/screens/accessibility/accessibility_screen.dart';
+import 'package:troqueles_sw/config/user_type.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/', // Ruta inicial es LoginScreen
   routes: [
     GoRoute(
       path: '/',
-      name: 'login', // Nombre de la ruta de inicio de sesión
+      name: 'login',
       builder: (context, state) => const LoginScreen(),
     ),
     GoRoute(
-      path: '/navigation/:userType', // Ruta para NavigationScreen con parámetro
+      path: '/navigation/:userType',
       name: NavigationScreen.name,
       builder: (context, state) {
-        // Obtener el parámetro userType de la ruta
         final userType = state.pathParameters['userType'] == 'jefe'
             ? UserType.jefe
             : UserType.operario;
@@ -25,11 +24,21 @@ final appRouter = GoRouter(
       },
       routes: [
         GoRoute(
-          path: 'home', // Ruta anidada para HomeScreen
+          path: 'home',
           name: HomeScreen.name,
-          builder: (context, state) => const HomeScreen(),
+          builder: (context, state) {
+            final userType = state.pathParameters['userType'] == 'jefe'
+                ? UserType.jefe
+                : UserType.operario;
+            return HomeScreen(userType: userType);
+          },
         ),
       ],
+    ),
+    GoRoute(
+      path: '/accessibility',
+      name: 'accessibility',
+      builder: (context, state) => const AccessibilityScreen(),
     ),
   ],
 );

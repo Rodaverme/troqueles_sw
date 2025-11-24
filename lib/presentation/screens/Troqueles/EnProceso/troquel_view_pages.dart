@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/domain/entities/proceso.dart';
-import '../../../../infrastructure/datasource/isar_datasource.dart';
-import '../../../providers/completados_provider.dart';
-import '../../../providers/process_provider.dart';
-import '../../../widgets/search/troquel_search_delegate.dart';
-import '../../procesos/procesos_screen.dart';
 
+import 'package:troqueles_sw/domain/entities/proceso.dart';
+import '../../../providers/selection_provider.dart';
+
+import '../../../providers/process_provider.dart'; // procesoProvider
+import '../../../widgets/search/troquel_search_delegate.dart';
+
+import '../../procesos/procesos_screen.dart';
 import 'pages_addtroquel.dart';
 
 class TroquelViewPages extends ConsumerStatefulWidget {
@@ -19,16 +20,12 @@ class TroquelViewPages extends ConsumerStatefulWidget {
 class TroquelViewState extends ConsumerState<TroquelViewPages> {
   late Future<List<Proceso>> futureProcesos;
   late PageController _pageController;
-  String? numeroTroquel;
-  String? cliente;
-  String? maquina;
-  final IsarDatasource isar = IsarDatasource();
 
   @override
   void initState() {
     super.initState();
-    futureProcesos =
-        _cargarDatosEnProceso(); // Carga los datos al iniciar la pantalla
+    // Carga inicial: sólo procesos en estado enProceso
+    futureProcesos = _cargarDatosEnProceso();
     _pageController = PageController();
   }
 
@@ -38,25 +35,23 @@ class TroquelViewState extends ConsumerState<TroquelViewPages> {
     super.dispose();
   }
 
-  // Método para cargar los datos desde ISAR al iniciar la pantalla
+  /// Cargar procesos únicamente en estado "enProceso" para esta pantalla.
   Future<List<Proceso>> _cargarDatosEnProceso() async {
-    final troquelNotifier = ref.read(troquelProviderInProceso.notifier);
-    await troquelNotifier
-        .loadTroquelesInProcces(); // Carga los troqueles por máquina
+    final notifier = ref.read(procesoProvider.notifier);
+    await notifier.loadProcesos(estado: Estado.enProceso);
     // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
-    return troquelNotifier.state;
-    // Retorna el estado actualizado
+    return notifier.state;
   }
 
   @override
   Widget build(BuildContext context) {
-    final procesos = ref.watch(troquelProviderInProceso);
-    final proceso = ref.watch(troquelProviderInProceso.notifier);
-    final troqueles = procesos.map((proceso) => proceso.ntroquel).toList();
+    final procesos = ref.watch(procesoProvider);
     final selectedTroquel = ref.watch(selectedTroquelProvider);
 
-    final numeroTroquel = selectedTroquel['numeroTroquel'] ?? 'Desconocido';
+    // lista simple de N° troquel para el buscador
+    final troqueles = procesos.map((p) => p.ntroquel).toList();
 
+    final numeroTroquel = selectedTroquel['numeroTroquel'] ?? 'Desconocido';
     final cliente = selectedTroquel['cliente'] ?? 'Desconocido';
     final maquina = selectedTroquel['maquina'] ?? 'Desconocido';
 
@@ -67,20 +62,51 @@ class TroquelViewState extends ConsumerState<TroquelViewPages> {
         elevation: 0,
         actions: [
           TextButton.icon(
-              iconAlignment: IconAlignment.end,
-              label: const Text('Buscar'),
-              onPressed: () {
-                showSearch(
-                  context: context,
-                  delegate: TroquelSearchDelegate(
-                    proceso: troqueles,
-                    onSelected: (selected) {
-                      proceso.searchTroquelInProcess(selected);
-                    },
+            icon: const Icon(Icons.search),
+            label: const Text('Buscar'),
+            onPressed: () async {
+              final selected = await showSearch<String>(
+                context: context,
+                delegate: TroquelSearchDelegate(
+                  proceso: troqueles,
+                  onSelected: (value) {}, // no usamos el callback interno
+                ),
+              );
+
+              if (selected == null) return;
+
+              // Buscar el proceso seleccionado en la lista actual
+              final match = procesos.where((p) => p.ntroquel == selected);
+              if (match.isNotEmpty) {
+                final p = match.first;
+
+                // Guardar seleccionado para usarlo en PageAddTroquel
+                ref.read(selectedTroquelProvider.notifier).state = {
+                  'numeroTroquel': p.ntroquel,
+                  'cliente': p.cliente,
+                  'maquina': p.maquina,
+                };
+
+                // Navegar a la segunda página (form)
+                if (mounted) {
+                  _pageController.animateToPage(
+                    1,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  );
+                }
+              } else {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'No se encontró el troquel seleccionado en la lista actual.',
+                    ),
                   ),
                 );
-              },
-              icon: const Icon(Icons.search))
+              }
+            },
+          ),
         ],
       ),
       body: FutureBuilder<List<Proceso>>(
@@ -88,24 +114,24 @@ class TroquelViewState extends ConsumerState<TroquelViewPages> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
-          } else {
-            return PageView(
-              controller: _pageController,
-              scrollDirection: Axis.horizontal,
-              children: [
-                ProcesosScreen(pageController: _pageController),
-                PageAddTroquel(
-                  numeroTroquel: numeroTroquel,
-                  cliente: cliente,
-                  maquina: maquina,
-                  pageController: _pageController,
-                ),
-
-                // Agregar Consumos
-                // Agregar Tiempos
-              ],
-            );
           }
+          // Mostrar siempre el PageView; la primera página lee del provider
+          return PageView(
+            controller: _pageController,
+            scrollDirection: Axis.horizontal,
+            children: [
+              // Página 0: listado de procesos en proceso (usa procesoProvider)
+              ProcesosScreen(pageController: _pageController),
+
+              // Página 1: agregar/editar usando el seleccionado
+              PageAddTroquel(
+                numeroTroquel: numeroTroquel,
+                cliente: cliente,
+                maquina: maquina,
+                pageController: _pageController,
+              ),
+            ],
+          );
         },
       ),
     );

@@ -1,60 +1,109 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:troqueles_sw/config/user_type.dart';
+import 'package:troqueles_sw/presentation/providers/theme_provider.dart';
+import 'package:troqueles_sw/presentation/widgets/scaled_text.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen>
+    with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
   bool _isJefeSelected = false;
+  bool _obscurePassword = true;
   final String _jefePassword = "Abundancia2025*";
+
+  late AnimationController _slideController;
+  late Animation<Offset> _slideAnimation;
+
+  late AnimationController _logoController;
+  late Animation<double> _logoAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _slideController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, -0.5),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _slideController,
+      curve: Curves.easeOutCubic,
+    ));
+
+    _logoController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+    _logoAnimation = CurvedAnimation(
+      parent: _logoController,
+      curve: Curves.easeOutBack,
+    );
+
+    _logoController.forward();
+  }
 
   @override
   void dispose() {
     _passwordController.dispose();
+    _slideController.dispose();
+    _logoController.dispose();
     super.dispose();
   }
 
   void _navigateToNavigationScreen(UserType userType) {
-    if (_formKey.currentState!.validate()) {
+    if (userType == UserType.operario || _formKey.currentState!.validate()) {
       context.go('/navigation/${userType.name}');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = ref.watch(themeModeCustomProvider);
+    final fontSize = ref.watch(fontSizeProvider);
+    final isHighContrast = themeMode == ThemeModeCustom.highContrast;
+    final isDark = themeMode == ThemeModeCustom.dark;
+
+    Color getTextColor() =>
+        isHighContrast ? Colors.yellow : (isDark ? Colors.white : Colors.black);
+    Color getBackgroundColor() =>
+        isHighContrast || isDark ? Colors.black : Colors.white;
+    Color getBienvenidaColor() => Colors.white;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: getBackgroundColor(),
       body: Row(
         children: [
-          // Panel de Imagen
           Expanded(
             flex: 2,
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(
-                  'assets/Pino.jpg',
-                  fit: BoxFit.cover,
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/SWforestal.jpg',
+                    fit: BoxFit.cover,
+                  ),
                 ),
-                BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-                  child: Container(color: Colors.black.withOpacity(0.3)),
-                ),
-                const Center(
+                Center(
                   child: Text(
                     'Bienvenidos',
                     style: TextStyle(
-                      fontSize: 80,
-                      color: Colors.white,
+                      fontSize: 90,
+                      color: getBienvenidaColor(),
                       fontWeight: FontWeight.bold,
-                      shadows: [
+                      shadows: const [
                         Shadow(blurRadius: 10, color: Colors.black),
                       ],
                     ),
@@ -63,7 +112,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-          // Panel de Login
           Expanded(
             flex: 1,
             child: Padding(
@@ -71,14 +119,14 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Logo
-                  const Image(
-                    image: AssetImage('assets/Smurfit_Westrock_(logo).png'),
-                    fit: BoxFit.contain,
+                  ScaleTransition(
+                    scale: _logoAnimation,
+                    child: Image.asset(
+                      'assets/Smurfit_Westrock_(logo).png',
+                      fit: BoxFit.contain,
+                    ),
                   ),
                   const SizedBox(height: 20),
-
-                  // Card de Inicio de Sesión
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: Form(
@@ -86,82 +134,172 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
+                          ScaledText(
                             'Iniciar Sesión',
                             style: TextStyle(
-                              fontSize: 24,
                               fontWeight: FontWeight.bold,
+                              color: getTextColor(),
                             ),
                           ),
                           const SizedBox(height: 20),
-
-                          // Botón Operario
-                          FilledButton(
-                            onPressed: () {
-                              _navigateToNavigationScreen(UserType.operario);
-                            },
-                            child: const Text('Entrar como Operario',
-                                style: TextStyle(fontSize: 18)),
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          // Botón Jefe
-                          OutlinedButton(
-                            onPressed: () {
-                              setState(() => _isJefeSelected = true);
-                            },
-                            child: const Text('Entrar como Jefe',
-                                style: TextStyle(fontSize: 18)),
-                          ),
-
-                          // Campo de Contraseña
-                          if (_isJefeSelected) ...[
-                            const SizedBox(height: 20),
-                            TextFormField(
-                              controller: _passwordController,
-                              obscureText: true,
-                              decoration: InputDecoration(
-                                labelText: 'Contraseña',
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                          if (!_isJefeSelected) ...[
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: FilledButton.icon(
+                                onPressed: () {
+                                  _navigateToNavigationScreen(
+                                      UserType.operario);
+                                },
+                                icon: const Icon(Icons.person_outline),
+                                label: const ScaledText('Entrar como Operario'),
+                                style: ButtonStyle(
+                                  backgroundColor:
+                                      MaterialStateProperty.resolveWith(
+                                    (states) =>
+                                        states.contains(MaterialState.hovered)
+                                            ? const Color(0xFF8A8A8A)
+                                            : const Color(0xFFA5A5A5),
+                                  ),
+                                  foregroundColor:
+                                      MaterialStateProperty.all(Colors.white),
+                                  padding: MaterialStateProperty.all(
+                                    const EdgeInsets.symmetric(
+                                        horizontal: 20, vertical: 12),
+                                  ),
+                                  shadowColor:
+                                      MaterialStateProperty.all(Colors.black54),
+                                  elevation: MaterialStateProperty.all(4),
                                 ),
-                                prefixIcon: const Icon(Icons.lock),
                               ),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Ingrese la contraseña';
-                                }
-                                if (value != _jefePassword) {
-                                  return 'Contraseña incorrecta';
-                                }
-                                return null;
-                              },
                             ),
-                            const SizedBox(height: 20),
-
-                            // Botón Confirmar Jefe
-                            ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green,
+                            const SizedBox(height: 16),
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: FilledButton.icon(
+                                onPressed: () {
+                                  setState(() {
+                                    _isJefeSelected = true;
+                                    _slideController.forward();
+                                  });
+                                },
+                                icon: const Icon(Icons.verified_user),
+                                label: const ScaledText('Entrar como Jefe'),
+                                style: ButtonStyle(
+                                  backgroundColor:
+                                      MaterialStateProperty.resolveWith(
+                                    (states) =>
+                                        states.contains(MaterialState.hovered)
+                                            ? const Color(0xFF0070CC)
+                                            : const Color(0xFF008CFF),
+                                  ),
+                                  foregroundColor:
+                                      MaterialStateProperty.all(Colors.white),
+                                  padding: MaterialStateProperty.all(
+                                    const EdgeInsets.symmetric(
+                                        horizontal: 20, vertical: 12),
+                                  ),
+                                  shadowColor:
+                                      MaterialStateProperty.all(Colors.black45),
+                                  elevation: MaterialStateProperty.all(5),
+                                ),
                               ),
-                              onPressed: () {
-                                if (_formKey.currentState!.validate()) {
-                                  _navigateToNavigationScreen(UserType.jefe);
-                                }
-                              },
-                              icon: const Icon(Icons.check),
-                              label: const Text('Ingresar como Jefe',
-                                  style: TextStyle(
-                                      fontSize: 18, color: Colors.white)),
                             ),
                           ],
+                          if (_isJefeSelected)
+                            SlideTransition(
+                              position: _slideAnimation,
+                              child: Column(
+                                children: [
+                                  const SizedBox(height: 20),
+                                  TextFormField(
+                                    controller: _passwordController,
+                                    obscureText: _obscurePassword,
+                                    decoration: InputDecoration(
+                                      labelText: 'Contraseña',
+                                      labelStyle:
+                                          TextStyle(color: getTextColor()),
+                                      filled: true,
+                                      fillColor: getBackgroundColor(),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                        borderSide:
+                                            BorderSide(color: getTextColor()),
+                                      ),
+                                      prefixIcon: Icon(Icons.lock,
+                                          color: getTextColor()),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(
+                                          _obscurePassword
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
+                                          color: getTextColor(),
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            _obscurePassword =
+                                                !_obscurePassword;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                    style: TextStyle(color: getTextColor()),
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Ingrese la contraseña';
+                                      }
+                                      if (value != _jefePassword) {
+                                        return 'Contraseña incorrecta';
+                                      }
+                                      return null;
+                                    },
+                                    onFieldSubmitted: (_) {
+                                      if (_formKey.currentState!.validate()) {
+                                        _navigateToNavigationScreen(
+                                            UserType.jefe);
+                                      }
+                                    },
+                                  ),
+                                  const SizedBox(height: 20),
+                                  ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF008CFF),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 20, vertical: 12),
+                                      elevation: 4,
+                                      shadowColor: Colors.black54,
+                                    ),
+                                    onPressed: () {
+                                      if (_formKey.currentState!.validate()) {
+                                        _navigateToNavigationScreen(
+                                            UserType.jefe);
+                                      }
+                                    },
+                                    icon: const Icon(Icons.check,
+                                        color: Colors.white),
+                                    label: const ScaledText(
+                                      'Ingresar como Jefe',
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10,),
-                const Text('By Runyy 25/02/2025  ')
+                  const Spacer(),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: ScaledText(
+                      'Troqueles SW, v2.0',
+                      style: TextStyle(
+                        fontStyle: FontStyle.italic,
+                        color: Colors.grey.shade600,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -171,5 +309,3 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-
-enum UserType { operario, jefe }

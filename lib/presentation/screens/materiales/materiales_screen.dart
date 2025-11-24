@@ -2,371 +2,325 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/materiales.dart';
-
-import '../../../utils/input_decorations.dart';
 import '../../providers/materials_provider.dart';
+import '../../providers/materiales_filters.dart';
+import '../../widgets/scaled_text.dart';
+import '../../widgets/formularios/materiales/material_form_dialog.dart';
+import '../../widgets/formularios/materiales/editar_material_dialog.dart';
 
-class MaterialesScreen extends ConsumerWidget {
+class MaterialesScreen extends ConsumerStatefulWidget {
   const MaterialesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final size = MediaQuery.of(context).size;
-    final formKey = GlobalKey<FormState>();
-    final TextEditingController codigoController = TextEditingController();
-    final TextEditingController descripcionController = TextEditingController();
+  ConsumerState<MaterialesScreen> createState() => _MaterialesScreenState();
+}
 
-    final TextEditingController conversionController = TextEditingController();
-    Unidad? unidadSeleccionada;
-    Tipo? tipoSeleccionado;
+class _MaterialesScreenState extends ConsumerState<MaterialesScreen> {
+  late final TextEditingController _searchCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl = TextEditingController(
+      text: ref.read(materialSearchProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Lista **filtrada** con búsqueda + tipo
+    final materiales = ref.watch(filteredMaterialesProvider);
+
+    // Para UI/estilo
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    // Valor actual del filtro Tipo (null = Todos)
+    final tipoSel = ref.watch(materialTipoFilterProvider);
+
     return Scaffold(
       body: Padding(
-        padding: const EdgeInsets.all(10.0),
-        child: SingleChildScrollView(
-          child: Center(
-            child: Column(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          children: [
+            /// Barra superior con título y botón
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                const ScaledText(
                   'Materiales',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 30,
                   ),
                 ),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (_) => const MaterialFormDialog(),
+                    );
+                  },
+                  icon: const Icon(Icons.add_box_rounded),
+                  label: const ScaledText('Añadir Material'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            /// Botón de importar Excel
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () async {
+                  final materialesDatasource =
+                      ref.read(materialesDatasourceProvider);
+                  try {
+                    final materialesImportados = await materialesDatasource
+                        .seleccionarArchivoExcel('Data');
+                    if (materialesImportados.isNotEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: ScaledText(
+                              'Se importaron ${materialesImportados.length} materiales correctamente.'),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                      await ref
+                          .read(materialProvider.notifier)
+                          .addMaterialesFromList(materialesImportados);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: ScaledText('No se importaron materiales.'),
+                          backgroundColor: Colors.orange,
+                        ),
+                      );
+                    }
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: ScaledText('Error al importar materiales: $e'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.upload),
+                label: const ScaledText(''),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            /// 🔎 Barra de búsqueda + filtro de tipo
+            Row(
+              children: [
+                // Buscador
+                Expanded(
+                  child: TextField(
+                    controller: _searchCtrl,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: 'Buscar por código, descripción, unidad o tipo',
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                      suffixIcon: (_searchCtrl.text.isEmpty)
+                          ? null
+                          : IconButton(
+                              tooltip: 'Limpiar',
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                ref
+                                    .read(materialSearchProvider.notifier)
+                                    .state = '';
+                                setState(() {});
+                              },
+                            ),
+                    ),
+                    onChanged: (txt) {
+                      ref.read(materialSearchProvider.notifier).state = txt;
+                      setState(() {});
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Filtro por tipo
                 SizedBox(
-                  width: size.width,
-                  child: Column(
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(10.0),
-                              child: Form(
-                                key: formKey,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Center(
-                                      child: Text(
-                                        'Agregar material',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 20),
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      height: 20,
-                                    ),
-                                    TextFormField(
-                                      enabled: true,
-                                      controller: codigoController,
-                                      decoration:
-                                          InputDecorations.authInputDescoration(
-                                        hintText: 'Ingrese codigo del material',
-                                        labelText:
-                                            'Ingrese el codigo del material',
-                                      ),
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return 'Por favor ingrese el código';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: 20,
-                                    ),
-                                    DropdownButtonFormField(
-                                      
-                                      items: getDropdownItems(),
-                                      onChanged: (value) {
-                                        unidadSeleccionada = value;
-                                      },
-                                      decoration:
-                                          InputDecorations.authInputDescoration(
-                                              hintText: 'Seleccione la unidad',
-                                              labelText: 'Selecione la unidad'),
-                                      validator: (value) {
-                                        if (value == null) {
-                                          return 'Por favor seleccione una unidad';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: 20,
-                                    ),
-                                    TextFormField(
-                                      enabled: true,
-                                      controller: descripcionController,
-                                      decoration:
-                                          InputDecorations.authInputDescoration(
-                                        hintText:
-                                            'Ingrese la descripcion del material',
-                                        labelText:
-                                            'Ingrese la descripcion del material',
-                                      ),
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return 'Por favor ingrese la descripción';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: 20,
-                                    ),
-                                    DropdownButtonFormField(
-                                      
-                                      items: getDropdownItemsTipo(),
-                                      onChanged: (value) {
-                                        tipoSeleccionado = value;
-                                      },
-                                      decoration:
-                                          InputDecorations.authInputDescoration(
-                                              hintText:
-                                                  'Seleccione el tipo de material',
-                                              labelText:
-                                                  'Selecione el tipo de material'),
-                                      validator: (value) {
-                                        if (value == null) {
-                                          return 'Por favor seleccione un tipo';
-                                        }
-
-                                        return null;
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: 20,
-                                    ),
-                                    TextFormField(
-                                      enabled: true,
-                                      controller: conversionController,
-                                      decoration:
-                                          InputDecorations.authInputDescoration(
-                                        hintText: 'Ingrese la conversion',
-                                        labelText: 'Ingrese la conversion',
-                                      ),
-                                      keyboardType: TextInputType.number,
-                                      validator: (value) {
-                                        if (value == null ||
-                                            value.isEmpty ||
-                                            double.tryParse(value) == null) {
-                                          return 'Por favor ingrese una conversión válida';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: 20,
-                                    ),
-                                    Center(
-                                        child: TextButton.icon(
-                                      onPressed: () {
-                                        if (formKey.currentState!.validate()) {
-                                          // Si el formulario es válido, mostrar el diálogo de confirmación
-                                          showDialog(
-                                            context: context,
-                                            builder: (BuildContext context) {
-                                              return AlertDialog(
-                                                
-                                                title:
-                                                    Text("Confirmar creación"),
-                                                content: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                        "Código: ${codigoController.text}"),
-                                                    Text(
-                                                        "Tipo: ${tipoSeleccionado?.name}"),
-                                                    Text(
-                                                        "Unidad: ${unidadSeleccionada?.name}"),
-                                                    Text(
-                                                        "Descripción: ${descripcionController.text}"),
-                                                    Text(
-                                                        "Conversión: ${conversionController.text}"),
-                                                  ],
-                                                ),
-                                                actions: <Widget>[
-                                                  TextButton(
-                                                    child:
-                                                        const Text("Cancelar"),
-                                                    onPressed: () {
-                                                      Navigator.of(context)
-                                                          .pop(); // Cerrar el diálogo
-                                                    },
-                                                  ),
-                                                  TextButton(
-                                                    child:
-                                                        const Text("Confirmar"),
-                                                    onPressed: () {
-                                                      Navigator.of(context)
-                                                          .pop(); // Cerrar el diálogo
-
-                                                      // Lógica para agregar el material
-                                                      final addMaterial =
-                                                          ref.watch(
-                                                              materialProvider
-                                                                  .notifier);
-
-                                                      final newMaterial =
-                                                          Materiales(
-                                                        codigo: int.parse(
-                                                            codigoController
-                                                                .text),
-                                                        tipo: tipoSeleccionado!,
-                                                        unidad:
-                                                            unidadSeleccionada!,
-                                                        descripcion:
-                                                            descripcionController
-                                                                .text,
-                                                        conversion: double.parse(
-                                                            conversionController
-                                                                .text),
-                                                      );
-
-                                                      addMaterial.addMateriales(
-                                                          newMaterial);
-
-                                                      // Limpiar los campos
-                                                      codigoController.clear();
-                                                      descripcionController
-                                                          .clear();
-
-                                                      conversionController
-                                                          .clear();
-                                                      unidadSeleccionada = null;
-                                                      tipoSeleccionado = null;
-                                                    },
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                          );
-                                        }
-                                      },
-                                      icon: const Icon(
-                                        Icons.add_box_rounded,
-                                        size: 30,
-                                      ),
-                                      label: const Text(
-                                        'Crear Material',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    )),
-                                    TextButton.icon(
-                                      onPressed: () async {
-                                        // Obtener la instancia de MaterialesDatasourceImpl
-                                        final materialesDatasource = ref
-                                            .read(materialesDatasourceProvider);
-                                        try {
-                                          // Importar materiales desde Excel
-                                          final materialesImportados =
-                                              await materialesDatasource
-                                                  .seleccionarArchivoExcel(
-                                                      'Data');
-                                          if (materialesImportados.isNotEmpty) {
-                                            // Notificar al usuario que la importación fue exitosa
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                    'Se importaron ${materialesImportados.length} materiales correctamente.'),
-                                                backgroundColor: Colors.green,
-                                              ),
-                                            );
-
-                                            // Actualizar la lista de materiales en el provider
-                                            final materialNotifier = ref.read(
-                                                materialProvider.notifier);
-                                            await materialNotifier
-                                                .addMaterialesFromList(
-                                                    materialesImportados);
-                                          } else {
-                                            // Notificar al usuario que no se importó ningún material
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                    'No se importaron materiales.'),
-                                                backgroundColor: Colors.orange,
-                                              ),
-                                            );
-                                          }
-                                        } catch (e) {
-                                          // Notificar al usuario que ocurrió un error
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error al importar materiales: $e'),
-                                              backgroundColor: Colors.red,
-                                            ),
-                                          );
-                                        }
-                                      },
-                                      icon: const Icon(Icons.upload),
-                                      label: const Text('Importar excel'),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Container(
-                              color: Colors.blue,
-                              padding: const EdgeInsets.all(10.0),
-                              child: const Column(
-                                children: [
-                                  Text(
-                                    'Lista de materiales',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 20),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
+                  width: 260,
+                  child: DropdownButtonFormField<Tipo?>(
+                    value: tipoSel,
+                    decoration: const InputDecoration(
+                      labelText: 'Tipo de material',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: <DropdownMenuItem<Tipo?>>[
+                      const DropdownMenuItem<Tipo?>(
+                        value: null,
+                        child: Text('Todos'),
+                      ),
+                      ...Tipo.values.map(
+                        (t) => DropdownMenuItem<Tipo?>(
+                          value: t,
+                          child: Text(t.name),
+                        ),
                       ),
                     ],
+                    onChanged: (nuevo) {
+                      ref.read(materialTipoFilterProvider.notifier).state =
+                          nuevo;
+                    },
                   ),
                 ),
               ],
             ),
-          ),
+
+            const SizedBox(height: 10),
+
+            /// Lista de materiales (contenedor)
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10.0),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.grey.shade900 : Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ScaledText(
+                      'Lista de materiales (${materiales.length})',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                        color: theme.textTheme.bodyLarge?.color,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: materiales.isEmpty
+                          ? const Center(
+                              child:
+                                  ScaledText("No hay materiales registrados."),
+                            )
+                          : ListView.builder(
+                              itemCount: materiales.length,
+                              itemBuilder: (_, index) {
+                                final m = materiales[index];
+                                return Card(
+                                  color: isDark
+                                      ? Colors.grey.shade800
+                                      : Colors.grey.shade100,
+                                  elevation: 2,
+                                  child: ListTile(
+                                    title: Text(
+                                      '${m.codigo} - ${m.descripcion}',
+                                      style: TextStyle(
+                                        color: theme.textTheme.bodyLarge?.color,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      'Tipo: ${m.tipo.name}, Unidad: ${m.unidad.name}',
+                                      style: TextStyle(
+                                        color:
+                                            theme.textTheme.bodyMedium?.color,
+                                      ),
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'Conv.: ${m.conversion}',
+                                          style: TextStyle(
+                                            color: theme
+                                                .textTheme.bodySmall?.color,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.edit,
+                                              color: Colors.blue),
+                                          tooltip: 'Editar',
+                                          onPressed: () {
+                                            showDialog(
+                                              context: context,
+                                              builder: (_) =>
+                                                  EditarMaterialDialog(
+                                                      material: m),
+                                            );
+                                          },
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.delete,
+                                              color: Colors.red),
+                                          tooltip: 'Eliminar',
+                                          onPressed: () async {
+                                            final confirm =
+                                                await showDialog<bool>(
+                                              context: context,
+                                              builder: (ctx) => AlertDialog(
+                                                title: const Text(
+                                                    "Confirmar eliminación"),
+                                                content: Text(
+                                                    "¿Eliminar el material '${m.descripcion}'?"),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.pop(
+                                                            ctx, false),
+                                                    child:
+                                                        const Text("Cancelar"),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.pop(
+                                                            ctx, true),
+                                                    child:
+                                                        const Text("Eliminar"),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+
+                                            if (confirm == true) {
+                                              await ref
+                                                  .read(
+                                                      materialProvider.notifier)
+                                                  .deleteMaterial(m);
+                                              if (!mounted) return;
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                      "Material '${m.descripcion}' eliminado."),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
-  }
-
-  List<DropdownMenuItem<Unidad>> getDropdownItems() {
-    return Unidad.values
-        .map((unidad) => DropdownMenuItem(
-              value: unidad,
-              child: Text(
-                  unidad.name.toUpperCase()), // O usa toString() si prefieres
-            ))
-        .toList();
-  }
-
-  List<DropdownMenuItem<Tipo>> getDropdownItemsTipo() {
-    return Tipo.values
-        .map((tipo) => DropdownMenuItem(
-              value: tipo,
-              child: Text(
-                  tipo.name.toUpperCase()), // O usa toString() si prefieres
-            ))
-        .toList();
   }
 }

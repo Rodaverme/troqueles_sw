@@ -2,75 +2,70 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:troqueles_sw/domain/datasource/materiales.datasource.dart';
 import 'package:troqueles_sw/domain/entities/materiales.dart';
 import 'package:troqueles_sw/infrastructure/datasource/materiales_datasource.dart';
-import '../../infrastructure/datasource/isar_datasource.dart';
+import 'package:troqueles_sw/infrastructure/datasource/sqlite/sqlite_datasource.dart';
 
 class MaterialNotifier extends StateNotifier<List<Materiales>> {
-  final IsarDatasource _isarDatasource;
+  final SqliteDatasource _sqlite;
 
-  MaterialNotifier(this._isarDatasource) : super([]);
+  MaterialNotifier(this._sqlite) : super([]) {
+    loadMateriales();
+  }
 
-
- Materiales? _selectedMaterial;
+  Materiales? _selectedMaterial;
   Materiales? get selectedMaterial => _selectedMaterial;
 
   final List<Materiales> _selectedMaterials = [];
-  List<Materiales> get selectedMaterials => List.unmodifiable(_selectedMaterials);
-  // Cargar todos los materiales
+  List<Materiales> get selectedMaterials =>
+      List.unmodifiable(_selectedMaterials);
+
   Future<void> loadMateriales() async {
-    state = await _isarDatasource.gettAllMateriles();
+    state = await _sqlite.gettAllMateriles();
   }
 
   Future<void> addMateriales(Materiales material) async {
-    await _isarDatasource.addNewMaterial([material]);
+    await _sqlite.addNewMaterial([material]);
+    await loadMateriales();
   }
 
-   void setSelectedMaterial(Materiales material) {
+  Future<void> addMaterialesFromList(List<Materiales> materiales) async {
+    await _sqlite.addNewMaterial(materiales);
+    await loadMateriales();
+  }
+
+  Future<void> deleteMaterial(Materiales material) async {
+    if (material.isarId != null) {
+      await _sqlite.deleteMaterialById(material.isarId!);
+      await loadMateriales();
+    }
+  }
+
+  void setSelectedMaterial(Materiales material) {
     _selectedMaterial = material;
-    state = List.from(state); // Asegura que el cambio se notifique.
+    state = List.from(state);
   }
 
   void addMaterialToSelected(Materiales material) {
     _selectedMaterials.add(material);
-    // Notificar cambios solo si necesitas mostrar la lista en la UI
     state = List.from(state);
   }
 
   void clearSelectedMaterials() {
     _selectedMaterials.clear();
-    state = List.from(state); // Notificar cambios.
+    state = List.from(state);
   }
 
-
-Future<void> addMaterialesFromList(List<Materiales> materiales) async {
-    try {
-      await _isarDatasource.addNewMaterial(materiales);
-      // Recargar la lista de materiales después de agregar nuevos
-      await loadMateriales();
-    } catch (e) {
-      // Manejar errores
-      print('Error al agregar materiales desde la lista: $e');
-    }
-  }
-  // Buscar materiales
   Future<void> searchMaterial(String query) async {
-    final result = await _isarDatasource.gettAllMateriles(); // Ajusta la lógica según tu base de datos
-    state = result;
+    final result = await _sqlite.gettAllMateriles();
+    state = result; // (si luego añades filtro por query, lo aplicas aquí)
   }
 }
 
-
-
-// Proveedor de la lista de materiales
 final materialProvider =
     StateNotifierProvider<MaterialNotifier, List<Materiales>>((ref) {
-  final isarDatasource = IsarDatasource();
-  return MaterialNotifier(isarDatasource);
+  return MaterialNotifier(SqliteDatasource.instance);
 });
 
-// Proveedor para el material seleccionado
-final selectedMaterialProvider =
-    StateProvider<Materiales?>((ref) => null);
-
+final selectedMaterialProvider = StateProvider<Materiales?>((ref) => null);
 
 final materialesDatasourceProvider = Provider<MaterialesDatasource>((ref) {
   return MaterialesDatasourceImpl();

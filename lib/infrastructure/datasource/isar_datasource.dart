@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:isar/isar.dart';
 import 'package:troqueles_sw/domain/datasource/local_storage_datasource.dart';
 import 'package:troqueles_sw/domain/entities/consumo.dart';
@@ -8,6 +9,7 @@ import 'package:troqueles_sw/domain/entities/troquel.dart';
 import '../../domain/entities/operario.dart';
 import '../../domain/entities/proceso.dart';
 import '../../domain/entities/tiempos.dart';
+import '../../domain/entities/general_info.dart';
 
 class IsarDatasource extends LocalStorageDatasource {
   late Future<Isar> db;
@@ -90,6 +92,13 @@ class IsarDatasource extends LocalStorageDatasource {
     final isar = await db;
     await isar.writeTxn(() async {
       await isar.troquels.delete(id);
+    });
+  }
+
+  Future<void> deleteMaterialById(int id) async {
+    final isar = await db;
+    await isar.writeTxn(() async {
+      await isar.materiales.delete(id);
     });
   }
 
@@ -265,6 +274,26 @@ class IsarDatasource extends LocalStorageDatasource {
     });
   }
 
+  // Eliminar consumo por ID
+  Future<void> deleteConsumo(int id) async {
+    final isar = await db;
+    await isar.writeTxn(() async {
+      await isar.consumos.delete(id);
+    });
+  }
+
+  Future<void> updateConsumo(Consumo updatedConsumo) async {
+    final isar = await db;
+    await isar.writeTxn(() async {
+      // Primero se guarda el objeto Consumo
+      await isar.consumos.put(updatedConsumo);
+
+      // Luego se guarda el enlace con los materiales
+      await updatedConsumo.materiales.save();
+    });
+  }
+
+//TIEMPOS CRUD
   Future<List<Tiempos>> getAllTiempos() async {
     final isar = await db;
     final tiempos = await isar.tiempos.where().findAll();
@@ -276,6 +305,27 @@ class IsarDatasource extends LocalStorageDatasource {
     final isar = await db;
     await isar.writeTxn(() async {
       await isar.tiempos.putAll(tiempos);
+    });
+  }
+
+  Future<void> uptadeTime(Tiempos tiempo) async {
+    final isar = await db;
+    await isar.writeTxn(() async {
+      final updateTiempos = Tiempos(
+          operarios: tiempo.operarios,
+          fecha: tiempo.fecha,
+          ntroquel: tiempo.ntroquel,
+          tiempo: tiempo.tiempo,
+          actividad: tiempo.actividad)
+        ..isarId = tiempo.isarId;
+      await isar.tiempos.put(updateTiempos);
+    });
+  }
+
+  Future<void> deleteTiempos(int id) async {
+    final isar = await db;
+    await isar.writeTxn(() async {
+      await isar.tiempos.delete(id);
     });
   }
 
@@ -291,5 +341,81 @@ class IsarDatasource extends LocalStorageDatasource {
     await isar.writeTxn(() async {
       await isar.operarios.putAll(operarios);
     });
+  }
+
+  Future<List<GeneralInfo>> getResumenGeneral() async {
+    final isar = await db;
+
+    // Obtener todos los datos necesarios
+    final tiempos = await isar.tiempos.where().findAll();
+    final consumos = await isar.consumos.where().findAll();
+    final procesos = await isar.procesos.where().findAll();
+
+    final Map<String, GeneralInfo> resumen = {};
+
+    // Procesar tiempos
+    for (final tiempo in tiempos) {
+      final key = tiempo.ntroquel;
+
+      final proceso = procesos.firstWhere(
+        (p) => p.ntroquel == key,
+        orElse: () => Proceso(
+          ntroquel: key,
+          fechaIngreso: DateTime.now(),
+          planta: '',
+          cliente: '',
+          maquina: '',
+          ingeniero: '',
+          observaciones: '',
+          estado: Estado.pendiente,
+        ),
+      );
+
+      resumen[key] ??= GeneralInfo.fromProceso(
+        ntroquel: tiempo.ntroquel,
+        cliente: proceso.cliente,
+        planta: proceso.planta,
+      );
+
+      final actividad = tiempo.actividad;
+      final tiempoHoras = tiempo.tiempo;
+
+      resumen[key] = resumen[key]!.copyWith(
+        totalDibCal: resumen[key]!.totalDibCal +
+            (actividad == Actividad.Dibujo ||
+                    actividad == Actividad.Punteado ||
+                    actividad == Actividad.Calado
+                ? tiempoHoras
+                : 0),
+        totalEncEng: resumen[key]!.totalEncEng +
+            (actividad == Actividad.Encuchillado ||
+                    actividad == Actividad.Engomado
+                ? tiempoHoras
+                : 0),
+        totalTiempo: resumen[key]!.totalTiempo + tiempoHoras,
+      );
+    }
+
+    // Procesar consumos
+    for (final consumo in consumos) {
+      final key = consumo.nTroquel;
+
+      if (resumen.containsKey(key)) {
+        double cuchi = 0;
+        double escore = 0;
+
+        if (consumo.tipo.toLowerCase() == 'cuchillas') {
+          cuchi = consumo.cantidad.toDouble();
+        } else if (consumo.tipo.toLowerCase() == 'escores') {
+          escore = consumo.cantidad.toDouble();
+        }
+
+        resumen[key] = resumen[key]!.copyWith(
+          totalCuchiEsc: resumen[key]!.totalCuchiEsc + cuchi + escore,
+        );
+      }
+    }
+
+    return resumen.values.toList();
   }
 }
