@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/consumos_provider.dart';
 import '../../providers/consumos_provider_table.dart'
-    show consumoTablaProvider, ConsumoTablaNotifier;
+    show consumoTablaProvider;
 import '../../widgets/Tablas/consumo_tabla.dart';
 
 class ConsumoScreen extends ConsumerStatefulWidget {
@@ -71,7 +71,7 @@ class _ConsumosScreenState extends ConsumerState<ConsumoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tablaRows = ref.watch(consumoTablaProvider);
+    ref.watch(consumoTablaProvider);
 
     return Column(
       children: [

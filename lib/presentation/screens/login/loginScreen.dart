@@ -52,6 +52,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
 
     _logoController.forward();
+
+    // Cambio automático a operario después de 5 segundos en demo
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted) {
+        _navigateToNavigationScreen(UserType.operario);
+      }
+    });
   }
 
   @override
@@ -71,7 +78,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeCustomProvider);
-    final fontSize = ref.watch(fontSizeProvider);
+    ref.watch(fontSizeProvider);
     final isHighContrast = themeMode == ThemeModeCustom.highContrast;
     final isDark = themeMode == ThemeModeCustom.dark;
 
@@ -92,21 +99,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               children: [
                 Positioned.fill(
                   child: Image.asset(
-                    'assets/SWforestal.jpg',
+                    'assets/Swforestal.jpg',
                     fit: BoxFit.cover,
                   ),
                 ),
                 Center(
-                  child: Text(
-                    'Bienvenidos',
-                    style: TextStyle(
-                      fontSize: 90,
-                      color: getBienvenidaColor(),
-                      fontWeight: FontWeight.bold,
-                      shadows: const [
-                        Shadow(blurRadius: 10, color: Colors.black),
-                      ],
-                    ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '✂️ Elite Barber Shop',
+                        style: TextStyle(
+                          fontSize: 90,
+                          color: getBienvenidaColor(),
+                          fontWeight: FontWeight.bold,
+                          shadows: const [
+                            Shadow(blurRadius: 10, color: Colors.black),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                      Text(
+                        'Gestión Profesional de Peluquería',
+                        style: TextStyle(
+                          fontSize: 24,
+                          color: getBienvenidaColor(),
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -121,9 +142,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 children: [
                   ScaleTransition(
                     scale: _logoAnimation,
-                    child: Image.asset(
-                      'assets/Smurfit_Westrock_(logo).png',
-                      fit: BoxFit.contain,
+                                    child: Container(
+                                      width: 150,
+                                      height: 150,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.white,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black26,
+                                            blurRadius: 10,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                      ),
+                                      child: const Center(
+                                        child: Text(
+                                          '✂️',
+                                          style: TextStyle(fontSize: 80),
+                                        ),
+                                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -299,6 +337,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         fontSize: 12,
                       ),
                     ),
+                  ),
+                  ),
+                  SizedBox(height: 20),
+                  ScaledText(
+                  'Demo - Acceso automático en 5 segundos...',
+                  style: TextStyle(
+                    fontStyle: FontStyle.italic,
+                    color: Colors.orange.shade600,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
                   ),
                 ],
               ),

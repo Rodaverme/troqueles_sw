@@ -1,4 +1,4 @@
 enum UserType {
-  jefe,
-  operario,
+  jefe, // Administrador de la peluquería
+  operario, // Barbero
 }

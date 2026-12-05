@@ -7,7 +7,7 @@ class AccessibilityScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentMode = ref.watch(themeModeCustomProvider);
+    ref.watch(themeModeCustomProvider);
     final fontSize = ref.watch(fontSizeProvider);
 
     return ScaffoldPage(

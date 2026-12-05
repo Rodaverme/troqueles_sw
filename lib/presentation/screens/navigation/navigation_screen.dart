@@ -2,20 +2,9 @@ import 'dart:io';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:troqueles_sw/config/user_type.dart';
-import 'package:troqueles_sw/infrastructure/datasource/isar_datasource.dart';
-import 'package:troqueles_sw/presentation/screens/Troqueles/bibliaco/bibliaco_pages.dart';
-import 'package:troqueles_sw/presentation/screens/consumos_tiempos/consumos_and_times.dart';
 import 'package:troqueles_sw/presentation/screens/home_screen.dart';
-import 'package:troqueles_sw/presentation/screens/tiempos/tiempos_screen.dart';
-import 'package:troqueles_sw/presentation/screens/Troqueles/EnProceso/troquel_view_pages.dart';
-import 'package:troqueles_sw/presentation/screens/consumos/consumos_screen.dart';
-import 'package:troqueles_sw/presentation/screens/materiales/materiales_screen.dart';
 import 'package:troqueles_sw/presentation/screens/accessibility/accessibility_screen.dart';
-import 'package:troqueles_sw/presentation/screens/general/general_screen.dart';
-
-import 'package:troqueles_sw/presentation/widgets/Tablas/completados_tabla.dart';
 import 'package:go_router/go_router.dart';
-import 'package:troqueles_sw/presentation/screens/Resumen/resumen_screen.dart';
 
 class NavigationScreen extends StatefulWidget {
   static const name = 'Navegation_Screen';
@@ -37,14 +26,15 @@ class _NavigationScreenState extends State<NavigationScreen> {
     return NavigationView(
       appBar: const NavigationAppBar(
         leading: Center(
-          child: Image(
-            image: AssetImage('assets/Smurfit_Westrock_(logo).png'),
+          child: Text(
+            '✂️',
+            style: TextStyle(fontSize: 30),
           ),
         ),
         title: Center(
           child: Text(
-            'SW TROQUELES 2.0 ',
-            style: TextStyle(fontSize: 30),
+            'Elite Barber Shop - Sistema de Gestión',
+            style: TextStyle(fontSize: 28),
           ),
         ),
       ),
@@ -59,112 +49,49 @@ class _NavigationScreenState extends State<NavigationScreen> {
             body: HomeScreen(userType: widget.userType),
             title: const Text('Inicio'),
           ),
-          PaneItemHeader(header: const Text('Troqueles')),
-          PaneItemExpander(
-            title: const Text('Bibliaco'),
-            icon: const Icon(Icons.book_rounded),
-            body: const SizedBox.shrink(), //
-            items: [
-              PaneItemHeader(header: const Text('Máquinas')),
-              PaneItem(
-                enabled: widget.userType != UserType.operario,
-                icon: const Icon(Icons.factory),
-                body: const BibliacoPages(
-                    titulo: 'Troqueladora Ward', hojaDeseada: 'WA'),
-                title: const Text('Ward'),
-              ),
-              PaneItem(
-                enabled: widget.userType != UserType.operario,
-                icon: const Icon(Icons.factory),
-                body: const BibliacoPages(
-                    titulo: 'Troqueladora Flexo Ward', hojaDeseada: 'FW'),
-                title: const Text('Flexo Ward'),
-              ),
-              PaneItem(
-                enabled: widget.userType != UserType.operario,
-                icon: const Icon(Icons.factory),
-                body:
-                    const BibliacoPages(titulo: 'Holandeza', hojaDeseada: 'TW'),
-                title: const Text('Holandeza'),
-              ),
-              PaneItem(
-                enabled: widget.userType != UserType.operario,
-                icon: const Icon(Icons.factory),
-                body: const BibliacoPages(
-                    titulo: 'JS Machine', hojaDeseada: 'JS'),
-                title: const Text('JS Machine'),
-              ),
-              PaneItem(
-                enabled: widget.userType != UserType.operario,
-                icon: const Icon(Icons.factory),
-                body:
-                    const BibliacoPages(titulo: 'Mini Line', hojaDeseada: 'ML'),
-                title: const Text('Mini Line'),
-              ),
-              PaneItem(
-                enabled: widget.userType != UserType.operario,
-                icon: const Icon(Icons.factory),
-                body:
-                    const BibliacoPages(titulo: 'DongFang', hojaDeseada: 'DF'),
-                title: const Text('DongFang'),
-              ),
-            ],
+          PaneItemHeader(header: const Text('Citas y Clientes')),
+          PaneItem(
+            icon: const Icon(Icons.calendar_month),
+            body: const SizedBox.shrink(),
+            title: const Text('Citas Programadas'),
+          ),
+          PaneItem(
+            icon: const Icon(Icons.people),
+            body: const SizedBox.shrink(),
+            title: const Text('Clientes'),
+          ),
+          PaneItemHeader(header: const Text('Servicios y Barberos')),
+          PaneItem(
+            icon: const Icon(Icons.home_repair_service),
+            body: const SizedBox.shrink(),
+            title: const Text('Servicios'),
           ),
           PaneItem(
             enabled: widget.userType != UserType.operario,
-            icon: const Icon(Icons.autorenew),
-            body: const TroquelViewPages(),
-            title: const Text('Troqueles en proceso'),
+            icon: const Icon(Icons.person),
+            body: const SizedBox.shrink(),
+            title: const Text('Barberos'),
+          ),
+          PaneItemHeader(header: const Text('Reportes y Análisis')),
+          PaneItem(
+            enabled: widget.userType != UserType.operario,
+            icon: const Icon(Icons.bar_chart),
+            body: const SizedBox.shrink(),
+            title: const Text('Ingresos'),
           ),
           PaneItem(
             enabled: widget.userType != UserType.operario,
-            icon: const Icon(Icons.fact_check_outlined),
-            body: const CompletadosTable(),
-            title: const Text('Troqueles terminados'),
-          ),
-          PaneItem(
-            enabled: widget.userType != UserType.operario,
-            icon: const Icon(Icons.delete_forever),
-            body: const Text(''),
-            title: const Text('Troqueles Obsoletos'),
-          ),
-          PaneItemHeader(header: const Text('Consumos y materiales')),
-          PaneItem(
-            icon: const Icon(Icons.document_scanner),
-            body: const ConsumosAndTimes(),
-            title: const Text('Consumos y tiempos'),
-          ),
-          PaneItem(
-            enabled: widget.userType != UserType.operario,
-            icon: const Icon(Icons.document_scanner),
-            body: const GeneralInfoScreen(),
-            title: const Text('General'),
-          ),
-          PaneItem(
-            enabled: widget.userType != UserType.operario,
-            icon: const Icon(Icons.access_time_outlined),
-            body: const TiemposScreen(),
-            title: const Text('Tiempos'),
-          ),
-          PaneItem(
-            enabled: widget.userType != UserType.operario,
-            icon: const Icon(Icons.widgets),
-            body: const MaterialesScreen(),
-            title: const Text('Materiales'),
-          ),
-          PaneItem(
-            enabled: widget.userType != UserType.operario,
-            icon: const Icon(Icons.inventory),
-            body: const ConsumoScreen(),
-            title: const Text('Consumos de material'),
+            icon: const Icon(Icons.assessment),
+            body: const SizedBox.shrink(),
+            title: const Text('Estadísticas'),
           ),
           PaneItem(
             enabled: widget.userType != UserType.operario,
             icon: const Icon(Icons.summarize),
-            body: const ResumenScreen(), // <-- aquí va nuestra pantalla
-            title: const Text('Resumen'),
+            body: const SizedBox.shrink(),
+            title: const Text('Resumen Diario'),
           ),
-          PaneItemHeader(header: const Text('Accesibilidad')),
+          PaneItemHeader(header: const Text('Configuración')),
           PaneItem(
             icon: const Icon(Icons.accessibility_new),
             body: const AccessibilityScreen(),
@@ -172,16 +99,15 @@ class _NavigationScreenState extends State<NavigationScreen> {
           ),
           PaneItem(
             icon: const Icon(Icons.settings),
-            body: const Text('Ajustes'),
-            title: const Text('Ajustes'),
+            body: const SizedBox.shrink(),
+            title: const Text('Configuración'),
           ),
           PaneItem(
             icon: const Icon(Icons.logout),
             title: const Text('Cerrar sesión'),
             body: const Text(''),
             onTap: () {
-              context.go(
-                  '/'); // Redirige correctamente a la pantalla de login usando GoRouter
+              context.go('/');
             },
           ),
           PaneItem(
@@ -190,9 +116,6 @@ class _NavigationScreenState extends State<NavigationScreen> {
             title: const Text('Salir'),
             body: const Text(''),
             onTap: () {
-              final isarDatasource = IsarDatasource();
-              isarDatasource
-                  .closeDB(); // Se ejecuta correctamente el cierre de la BD
               exit(0);
             },
           ),

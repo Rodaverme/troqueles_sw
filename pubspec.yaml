@@ -1,5 +1,5 @@
-name: troqueles_sw
-description: "A new Flutter project."
+name: elite_barber_shop
+description: "Demo profesional de gestión de peluquería - Sistema integral para administrar citas, clientes y servicios."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -63,11 +63,10 @@ dependencies:
   
 
 msix_config:
-  display_name : SW TROQUELES
-  publiseher_display_name : Ronald Vera
-  identity_name: "com.example.troqueles-sw"
-  msix_version: 1.0.0.0  
-  logo_path: C:\Users\ronal\Downloads\Smurfit_Westrock_(logo).png
+  display_name : Elite Barber Shop
+  publiseher_display_name : Desarrollador Independiente
+  identity_name: "com.demo.elite-barber-shop"
+  msix_version: 1.0.0.0
 
 dev_dependencies:
   analyzer: ^5.13.0
@@ -86,8 +85,6 @@ flutter:
 
   
   assets:
-   - assets/Smurfit_Westrock_(logo).png
-   - assets/Sustainability.png
    - assets/Swforestal.jpg
   
    

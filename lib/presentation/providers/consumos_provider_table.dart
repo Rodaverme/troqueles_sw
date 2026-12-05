@@ -4,8 +4,8 @@ import 'package:troqueles_sw/infrastructure/datasource/sqlite/sqlite_datasource.
 import 'package:troqueles_sw/infrastructure/datasource/sqlite/sqlite_db.dart';
 
 class ConsumoTablaNotifier extends StateNotifier<List<Map<String, dynamic>>> {
-  final SqliteDatasource _sqlite;
-  ConsumoTablaNotifier(this._sqlite) : super(const []);
+  final SqliteDatasource sqlite;
+  ConsumoTablaNotifier(this.sqlite) : super(const []);
 
   Future<void> refresh() async {
     final db = await SqliteDb.getDb();

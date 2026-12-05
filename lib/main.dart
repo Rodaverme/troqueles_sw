@@ -9,16 +9,11 @@ import 'package:troqueles_sw/presentation/screens/navigation/navigation_screen.d
 import 'package:troqueles_sw/presentation/screens/accessibility/accessibility_screen.dart';
 import 'package:troqueles_sw/presentation/providers/theme_provider.dart';
 
-// <-- SQLite
-import 'package:troqueles_sw/infrastructure/datasource/sqlite/sqlite_db.dart';
-
-import 'package:troqueles_sw/infrastructure/migration/migrate_isar_to_sqlite.dart';
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SqliteDb.init();
-
-  await IsarToSqliteMigrator.migrate();
+  // Base de datos deshabilitada para modo demo
+  // await SqliteDb.init();
+  // await IsarToSqliteMigrator.migrate();
 
   runApp(const ProviderScope(child: MyApp()));
 }
@@ -33,7 +28,7 @@ class MyApp extends ConsumerWidget {
 
     return fluent.FluentApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'Troqueles SW',
+        title: 'Elite Barber Shop',
       theme: _buildFluentTheme(themeMode, fontSize),
       routeInformationProvider: _router.routeInformationProvider,
       routeInformationParser: _router.routeInformationParser,
@@ -79,8 +74,7 @@ class MyApp extends ConsumerWidget {
           accentColor: fluent.Colors.yellow,
         );
       case ThemeModeCustom.light:
-      default:
-        return fluent.FluentThemeData(
+      return fluent.FluentThemeData(
           brightness: fluent.Brightness.light,
           scaffoldBackgroundColor: const Color(0xFFF5F5F5),
           typography: fluent.Typography.raw(
