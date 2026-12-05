@@ -1,8 +1,9 @@
+/* WIDGET DESHABILITADO - Requiere conexión a base de datos 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/domain/entities/tiempos.dart';
-import 'package:troqueles_sw/presentation/providers/timepos_provider.dart';
-import 'package:troqueles_sw/presentation/widgets/formularios/tiempos/editTimes/camposTime.dart';
+import 'package:elite_barber_shop/domain/entities/tiempos.dart';
+import 'package:elite_barber_shop/presentation/providers/timepos_provider.dart';
+import 'package:elite_barber_shop/presentation/widgets/formularios/tiempos/editTimes/camposTime.dart';
 import 'package:flutter/services.dart';
 
 class TiemposTabla extends ConsumerWidget {
@@ -211,3 +212,6 @@ class _TimposDataSource extends DataTableSource {
   @override
   int get selectedRowCount => 0;
 }
+
+
+*/

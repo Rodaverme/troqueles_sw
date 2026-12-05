@@ -1,0 +1,101 @@
+# 🚀 INICIO RÁPIDO - Elite Barber Shop
+
+## ⚡ 3 Pasos para Ejecutar
+
+### 1️⃣ Abre PowerShell o CMD en la carpeta del proyecto:
+```bash
+cd "C:\Users\Usuario\Desktop\Flutter\Flutter 2025\troqueles_sw"
+```
+
+### 2️⃣ Ejecuta la app en Chrome:
+```bash
+flutter run -d chrome
+```
+
+### 3️⃣ Espera 2-3 minutos (primera vez)
+
+---
+
+## 🔐 Login Automático
+La app te logueará automáticamente como **Operario** después de **5 segundos**.
+
+También puedes:
+- ✂️ Click en "Entrar como Operario" (acceso inmediato)
+- 🔐 Click en "Entrar como Jefe" + Contraseña: `Abundancia2025*`
+
+---
+
+## 📱 ¿Qué Verás?
+
+✅ **Login Screen** - Pantalla de bienvenida elegante
+✅ **Home Screen** - Dashboard con estadísticas ficticias
+✅ **Menu lateral** - Navegación a otras pantallas
+✅ **Accesibilidad** - Configuración de tema y tamaño de fuente
+
+---
+
+## 🎨 Funciones Disponibles
+
+### Home Screen
+- Resumen de servicios disponibles
+- Información de barberos (datos ficticios)
+- Clientes atendidos hoy
+- Ingresos del día
+- Estadísticas gráficas
+
+### Accessibility Screen
+- **Tema**: Claro | Oscuro | Alto Contraste
+- **Tamaño de fuente**: Pequeño | Mediano | Grande
+- Cambios en tiempo real
+
+### Otras Pantallas
+⚠️ Muestran: "Esta pantalla requiere conexión a base de datos"
+(Deshabilitadas por diseño - es una demo)
+
+---
+
+## ⚠️ Notas Importantes
+
+- 🚫 **Sin base de datos**: Todos los datos son ficticios
+- 💾 **Sin persistencia**: Los datos se pierden al recargar
+- 🎓 **Propósito**: Demostración de desarrollo Flutter
+- ✅ **Estado**: Compilación limpia, 0 errores
+
+---
+
+## 🐛 Si Algo Falla...
+
+### Error: "flutter: command not found"
+```bash
+# Verifica que Flutter esté en tu PATH
+flutter --version
+```
+
+### App tarda mucho en cargar
+- **Normal**: Primera carga = 2-3 minutos
+- Próximas cargas = 10-20 segundos
+
+### No se abre Chrome automáticamente
+- Abre Chrome manualmente
+- Ve a: `http://localhost:51234` (o el puerto que muestre)
+
+### Cambios no se ven después de editar
+Presiona **'r'** en la terminal para hot reload
+
+---
+
+## 📚 Documentación Completa
+
+Consulta estos archivos para más detalles:
+- 📖 `RUN_APP.md` - Guía completa de ejecución
+- 📋 `RESUMEN_FINAL.md` - Detalles técnicos de la transformación
+- 📝 `README.md` - Información general del proyecto
+
+---
+
+**¿Listo?** ⚡
+```bash
+flutter run -d chrome
+```
+
+Disfrutalo! 🎉

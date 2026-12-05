@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluent_ui/fluent_ui.dart' as fluent;
 import 'package:go_router/go_router.dart';
 
-import 'package:troqueles_sw/config/user_type.dart';
-import 'package:troqueles_sw/presentation/screens/login/loginScreen.dart';
-import 'package:troqueles_sw/presentation/screens/navigation/navigation_screen.dart';
-import 'package:troqueles_sw/presentation/screens/accessibility/accessibility_screen.dart';
-import 'package:troqueles_sw/presentation/providers/theme_provider.dart';
+import 'package:elite_barber_shop/config/user_type.dart';
+import 'package:elite_barber_shop/presentation/screens/navigation/navigation_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/accessibility/accessibility_screen.dart';
+import 'package:elite_barber_shop/presentation/providers/theme_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -92,23 +91,14 @@ class MyApp extends ConsumerWidget {
   }
 }
 
-// Router
+// Router - Entra directamente sin login
 final GoRouter _router = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/navigation/jefe',
   routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const LoginScreen(),
-    ),
     GoRoute(
       path: '/navigation/jefe',
       builder: (context, state) =>
           const NavigationScreen(userType: UserType.jefe),
-    ),
-    GoRoute(
-      path: '/navigation/operario',
-      builder: (context, state) =>
-          const NavigationScreen(userType: UserType.operario),
     ),
     GoRoute(
       path: '/accessibility',

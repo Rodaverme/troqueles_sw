@@ -1,6 +1,7 @@
+/* PANTALLA DESHABILITADA - Requiere conexión a base de datos 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
-import 'package:troqueles_sw/presentation/widgets/Tablas/bibliaco_table.dart';
+import 'package:elite_barber_shop/presentation/widgets/Tablas/bibliaco_table.dart';
 import '../../../../domain/entities/troquel.dart';
 import '../../../../infrastructure/datasource/troquel_datasource.dart';
 import '../../../providers/troqueles_provider.dart';
@@ -74,3 +75,6 @@ class _BibliacoPagesState extends ConsumerState<BibliacoPages> {
     );
   }
 }
+
+
+*/

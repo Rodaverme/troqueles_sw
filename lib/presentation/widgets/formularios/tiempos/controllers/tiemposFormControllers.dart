@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
-import 'package:troqueles_sw/domain/entities/tiempos.dart';
-import 'package:troqueles_sw/utils/validators.dart';
+import 'package:elite_barber_shop/domain/entities/tiempos.dart';
+import 'package:elite_barber_shop/utils/validators.dart';
 
 class Tiemposformcontrollers {
   final Tiempos? tiempos;
@@ -103,3 +103,4 @@ class Tiemposformcontrollers {
     }
   }
 }
+

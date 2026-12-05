@@ -1,3 +1,4 @@
+/* WIDGET DESHABILITADO - Requiere conexión a base de datos 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -157,3 +158,5 @@ class _EditarMaterialDialogState extends ConsumerState<EditarMaterialDialog> {
     );
   }
 }
+
+*/

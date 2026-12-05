@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:troqueles_sw/config/user_type.dart';
-import 'package:troqueles_sw/presentation/providers/theme_provider.dart';
-import 'package:troqueles_sw/presentation/widgets/scaled_text.dart';
+import 'package:elite_barber_shop/config/user_type.dart';
+import 'package:elite_barber_shop/presentation/providers/theme_provider.dart';
+import 'package:elite_barber_shop/presentation/widgets/scaled_text.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -142,26 +142,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 children: [
                   ScaleTransition(
                     scale: _logoAnimation,
-                                    child: Container(
-                                      width: 150,
-                                      height: 150,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Colors.white,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black26,
-                                            blurRadius: 10,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                        ],
-                                      ),
-                                      child: const Center(
-                                        child: Text(
-                                          '✂️',
-                                          style: TextStyle(fontSize: 80),
-                                        ),
-                                      ),
+                    child: Container(
+                      width: 150,
+                      height: 150,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: Text(
+                          '✂️',
+                          style: TextStyle(fontSize: 80),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -330,7 +330,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   Align(
                     alignment: Alignment.bottomRight,
                     child: ScaledText(
-                      'Troqueles SW, v2.0',
+                      'Elite Barber Shop, v2.0',
                       style: TextStyle(
                         fontStyle: FontStyle.italic,
                         color: Colors.grey.shade600,
@@ -338,15 +338,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       ),
                     ),
                   ),
-                  ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   ScaledText(
-                  'Demo - Acceso automático en 5 segundos...',
-                  style: TextStyle(
-                    fontStyle: FontStyle.italic,
-                    color: Colors.orange.shade600,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                    'Demo - Acceso automático en 5 segundos...',
+                    style: TextStyle(
+                      fontStyle: FontStyle.italic,
+                      color: Colors.orange.shade600,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -357,3 +357,4 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 }
+

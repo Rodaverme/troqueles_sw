@@ -2,8 +2,6 @@
 
 import 'package:isar/isar.dart';
 
-part 'tiempos.g.dart';
-
 @collection
 class Tiempos {
   Id? isarId;
@@ -34,3 +32,4 @@ enum Actividad {
   Prueba,
   Empaque
 }
+

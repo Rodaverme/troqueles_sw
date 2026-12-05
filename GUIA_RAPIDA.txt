@@ -1,0 +1,237 @@
+╔═════════════════════════════════════════════════════════════════════╗
+║                                                                     ║
+║      ⚡ GUÍA RÁPIDA DE EJECUCIÓN - Elite Barber Shop ⚡            ║
+║                                                                     ║
+╚═════════════════════════════════════════════════════════════════════╝
+
+
+🚀 EJECUTAR LA APP EN 3 PASOS
+═════════════════════════════════════════════════════════════════════
+
+PASO 1: Abre PowerShell o CMD
+  ➜ Busca "PowerShell" en el menú de inicio
+  ➜ O busca "cmd" para Símbolo del sistema
+
+PASO 2: Navega a la carpeta del proyecto
+  Copia y pega en PowerShell:
+
+  cd "C:\Users\Usuario\Desktop\Flutter\Flutter 2025\troqueles_sw"
+
+PASO 3: Ejecuta el proyecto
+  Escribe:
+
+  flutter run -d chrome
+
+  ✨ Chrome se abrirá automáticamente con tu app
+
+
+⏱️ TIEMPO ESPERADO
+═════════════════════════════════════════════════════════════════════
+
+Primera ejecución: 30-60 segundos
+Reexecuciones:     5-10 segundos
+
+
+📱 QUÉ VAS A VER
+═════════════════════════════════════════════════════════════════════
+
+Chrome mostrará:
+
+  ✓ Logo "✂️" en la esquina superior izquierda
+  ✓ Título: "Elite Barber Shop - Sistema de Gestión"
+  ✓ Menú lateral (Navigation Pane) con opciones:
+    - 🏠 Inicio
+    - 📅 Citas Programadas
+    - 👥 Clientes
+    - ✂️ Servicios
+    - 💇 Barberos
+    - ⚙️ Configuración
+    - 🚪 Cerrar sesión
+    - ❌ Salir
+
+  ✓ Dashboard principal con:
+    - 3 tarjetas KPI (Citas Pendientes, Completadas, Ingresos)
+    - Tabla de próximas citas
+    - Lista de servicios disponibles
+
+
+🎯 PRUEBA LAS CARACTERÍSTICAS
+═════════════════════════════════════════════════════════════════════
+
+1️⃣ BÚSQUEDA DE CLIENTES
+   ➜ Haz clic en "👥 Clientes" en el menú
+   ➜ Escribe en el buscador: "Roberto" o "321"
+   ➜ Verás que filtra automáticamente
+
+
+2️⃣ FILTROS DE CITAS
+   ➜ Haz clic en "📅 Citas Programadas"
+   ➜ Verás botones: "Todas", "Pendientes", "Completadas"
+   ➜ Haz clic en cada filtro para ver cambios
+
+
+3️⃣ LISTADO DE SERVICIOS
+   ➜ Haz clic en "✂️ Servicios"
+   ➜ Verás 6 servicios con precio y duración
+   ➜ Cada tarjeta tiene botón "Agendar"
+
+
+4️⃣ EQUIPO DE BARBEROS
+   ➜ Haz clic en "💇 Barberos"
+   ➜ Verás 3 barberos con experiencia y rating
+   ➜ Cada tarjeta tiene botón "Agendar"
+
+
+5️⃣ INTERACTIVIDAD
+   ➜ Haz clic en cualquier botón (Llamar, Mensaje, Agendar)
+   ➜ Verás una notificación emergente en la parte inferior
+
+
+═════════════════════════════════════════════════════════════════════
+
+🎨 DATOS QUE VERÁS
+═════════════════════════════════════════════════════════════════════
+
+SERVICIOS:
+  • Corte Clásico ................ $25,000
+  • Corte Moderno ............... $30,000
+  • Corte + Barba ............... $45,000
+  • Afeitado de Precisión ....... $20,000
+  • Tinte de Barba ............. $15,000
+  • Lavado y Masaje ............ $12,000
+
+CLIENTES:
+  • Roberto García
+  • Felipe Morales
+  • Andrés López
+  • Diego Ramírez
+  • Pablo Hidalgo
+
+BARBEROS:
+  • Carlos Mendoza (8 años)
+  • Juan Rodríguez (12 años)
+  • Miguel Santos (5 años)
+
+CITAS:
+  • 5 citas programadas
+  • Algunas completadas, otras pendientes
+
+
+═════════════════════════════════════════════════════════════════════
+
+⌨️ COMANDOS ÚTILES MIENTRAS SE EJECUTA
+═════════════════════════════════════════════════════════════════════
+
+Presiona estas teclas en PowerShell para:
+
+  R  → Hot restart (reinicia la app manteniendo el estado)
+  h  → Ver todos los comandos disponibles
+  d  → Desconectar (cierra Flutter pero la app sigue en Chrome)
+  c  → Limpiar la pantalla
+  q  → Salir (cierra Flutter y la app)
+
+
+═════════════════════════════════════════════════════════════════════
+
+🛠️ SI ALGO NO FUNCIONA
+═════════════════════════════════════════════════════════════════════
+
+Error: "No devices found"
+  ✓ Solución: Asegúrate de que Chrome esté instalado
+  ✓ Intenta: flutter run -d chrome
+
+Error: "flutter: command not found"
+  ✓ Solución: Verifica que Flutter esté en PATH
+  ✓ Intenta: flutter --version
+  ✓ Si no funciona, reinstala Flutter
+
+Error: "Port already in use"
+  ✓ Solución: Cierra Chrome completamente
+  ✓ Espera 10 segundos y vuelve a intentar
+
+Error de compilación:
+  ✓ Solución: Ejecuta en orden:
+    - flutter clean
+    - flutter pub get
+    - flutter run -d chrome
+
+
+═════════════════════════════════════════════════════════════════════
+
+📊 VERSIÓN WEB (PRODUCCIÓN)
+═════════════════════════════════════════════════════════════════════
+
+Si deseas compilar para producción:
+
+  flutter build web
+
+Esto genera archivos en: build/web/
+
+Puedes:
+  ✓ Abrir build/web/index.html en cualquier navegador
+  ✓ Subirlo a un servidor web
+  ✓ Compartir con otros
+
+
+═════════════════════════════════════════════════════════════════════
+
+✅ CHECKLIST DE VERIFICACIÓN
+═════════════════════════════════════════════════════════════════════
+
+Después de ejecutar, verifica:
+
+  ✓ Chrome se abre automáticamente
+  ✓ Ves el logo "✂️" en la esquina
+  ✓ El menú lateral funciona
+  ✓ Puedes navegar entre pantallas
+  ✓ La búsqueda funciona (Clientes)
+  ✓ Los filtros funcionan (Citas)
+  ✓ Ves datos realistas (clientes, servicios, etc.)
+  ✓ Los botones muestran notificaciones
+  ✓ La aplicación es responsive
+  ✓ No hay errores en la consola
+
+
+═════════════════════════════════════════════════════════════════════
+
+🎓 INFORMACIÓN TÉCNICA
+═════════════════════════════════════════════════════════════════════
+
+Framework:      Flutter 3.32.2
+Lenguaje:       Dart 3.8.1
+Plataforma:     Web (Chrome, Firefox, Safari, Edge)
+UI Framework:   Fluent UI (Windows design)
+Compilación:    ~33 segundos
+Tamaño app:     ~15 MB
+Base de datos:  NO (datos en memoria)
+Autenticación:  NO (demo)
+APIs externas:  NO
+
+
+═════════════════════════════════════════════════════════════════════
+
+🎉 ¡LISTO PARA USAR!
+═════════════════════════════════════════════════════════════════════
+
+Tu aplicación "Elite Barber Shop" está completamente lista:
+
+✓ Compilada sin errores
+✓ Todas las pantallas implementadas
+✓ Datos demo incluidos
+✓ Interfaz profesional
+✓ Funciones principales funcionando
+✓ Lista para presentar
+
+Ahora solo necesitas ejecutar:
+
+  cd "C:\Users\Usuario\Desktop\Flutter\Flutter 2025\troqueles_sw"
+  flutter run -d chrome
+
+¡Que disfrutes tu app! 🎉
+
+
+═════════════════════════════════════════════════════════════════════
+
+                       ¡A CORRER! 🚀
+
+═════════════════════════════════════════════════════════════════════

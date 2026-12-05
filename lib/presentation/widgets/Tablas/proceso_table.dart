@@ -1,6 +1,7 @@
+/* WIDGET DESHABILITADO - Requiere conexión a base de datos 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/domain/entities/proceso.dart';
+import 'package:elite_barber_shop/domain/entities/proceso.dart';
 import '../../providers/completados_provider.dart';
 import '../../providers/process_provider.dart';
 import '../../providers/selection_provider.dart';
@@ -186,3 +187,6 @@ class DropdownCell extends StatelessWidget {
     );
   }
 }
+
+
+*/

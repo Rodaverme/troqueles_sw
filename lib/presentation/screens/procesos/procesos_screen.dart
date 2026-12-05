@@ -1,7 +1,8 @@
+/* PANTALLA DESHABILITADA - Requiere conexión a base de datos 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:troqueles_sw/domain/entities/proceso.dart'; // Para usar Estado y Proceso
+import 'package:elite_barber_shop/domain/entities/proceso.dart'; // Para usar Estado y Proceso
 import '../../providers/process_provider.dart';
 import '../../widgets/widgets.dart';
 
@@ -57,3 +58,6 @@ class ProcesosScreen extends ConsumerWidget {
     );
   }
 }
+
+
+*/

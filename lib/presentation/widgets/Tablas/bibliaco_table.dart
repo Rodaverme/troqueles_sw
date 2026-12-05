@@ -1,6 +1,7 @@
+/* WIDGET DESHABILITADO - Requiere conexi�n a base de datos 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/domain/entities/troquel.dart';
+import 'package:elite_barber_shop/domain/entities/troquel.dart';
 import '../../providers/troqueles_provider.dart';
 import '../widgets.dart';
 // Asegúrate de importar el provider aquí
@@ -172,3 +173,6 @@ class _TroquelesDataSource extends DataTableSource {
   @override
   int get selectedRowCount => 0;
 }
+
+
+*/

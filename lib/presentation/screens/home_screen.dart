@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:troqueles_sw/config/user_type.dart';
-import 'package:troqueles_sw/data/demo_data.dart';
+import 'package:elite_barber_shop/config/user_type.dart';
+import 'package:elite_barber_shop/data/demo_data.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -39,23 +39,20 @@ class _MyhomeWidgetState extends State<HomeScreen>
     final pendingAppointments = DemoDataProvider.getPendingAppointments();
     final completedAppointments = DemoDataProvider.getCompletedAppointments();
 
-    return SingleChildScrollView(
-      child: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.grey[100]!,
-                  Colors.blue[50]!,
-                ],
-              ),
-            ),
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.grey[100]!,
+              Colors.blue[50]!,
+            ],
           ),
-          Padding(
+        ),
+        child: SingleChildScrollView(
+          child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,7 +174,7 @@ class _MyhomeWidgetState extends State<HomeScreen>
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -194,7 +191,7 @@ class _MyhomeWidgetState extends State<HomeScreen>
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black08,
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -234,7 +231,7 @@ class _MyhomeWidgetState extends State<HomeScreen>
 
   Widget _buildAppointmentsTable() {
     final pendingAppointments = DemoDataProvider.appointments
-        .where((apt) => apt.status == 'pending')
+        .where((apt) => apt.status == 'Pendiente')
         .toList();
 
     return Container(
@@ -243,7 +240,7 @@ class _MyhomeWidgetState extends State<HomeScreen>
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black08,
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -271,7 +268,7 @@ class _MyhomeWidgetState extends State<HomeScreen>
                         ),
                         child: Center(
                           child: Text(
-                            appointment.client.name[0],
+                            appointment.clientName[0],
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 24,
@@ -286,14 +283,14 @@ class _MyhomeWidgetState extends State<HomeScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              appointment.client.name,
+                              appointment.clientName,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
                             ),
                             Text(
-                              appointment.service.name,
+                              appointment.serviceName,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey[600],
@@ -303,7 +300,7 @@ class _MyhomeWidgetState extends State<HomeScreen>
                         ),
                       ),
                       Text(
-                        '${appointment.appointmentDate.hour}:${appointment.appointmentDate.minute.toString().padLeft(2, '0')}',
+                        '${appointment.date.hour}:${appointment.date.minute.toString().padLeft(2, '0')}',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
@@ -339,7 +336,7 @@ class _MyhomeWidgetState extends State<HomeScreen>
             border: Border.all(color: Colors.blue[200]!),
             boxShadow: [
               BoxShadow(
-                color: Colors.black05,
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 4,
                 offset: const Offset(0, 1),
               ),
@@ -366,7 +363,7 @@ class _MyhomeWidgetState extends State<HomeScreen>
               ),
               const SizedBox(height: 4),
               Text(
-                '${service.durationMinutes} min',
+                '${service.duration} min',
                 style: TextStyle(
                   fontSize: 11,
                   color: Colors.grey[600],
@@ -379,3 +376,4 @@ class _MyhomeWidgetState extends State<HomeScreen>
     );
   }
 }
+

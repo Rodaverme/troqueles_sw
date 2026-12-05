@@ -1,21 +1,3 @@
-import 'dart:io';
-
-import 'package:troqueles_sw/domain/datasource/troquel_datasource.dart';
-import 'package:troqueles_sw/domain/entities/troquel.dart';
-import 'package:troqueles_sw/domain/repositories/troquel_repositories.dart';
-
-class TroquelRepositoriesImpl extends TroquelRepositories {
-
-  final TroquelDatasource datasource;
-  TroquelRepositoriesImpl(this.datasource);
-
-  @override
-  Future<List<Troquel>> importarTroquelesDesdeExcel(File file, String  sheetName ) {
-    return datasource.importarTroquelesDesdeExcel(file,sheetName);
-  }
-
-  @override
-  Future<List<Troquel>> seleccionarArchivoExcel(String sheetName) {
-    return datasource.seleccionarArchivoExcel(sheetName);
-  }
-}
+// ARCHIVO LEGACY - NO SE USA EN LA DEMO
+// Este archivo fue parte del sistema anterior de base de datos
+// La demo actual utiliza datos ficticios generados en memoria

@@ -1,9 +1,16 @@
 import 'dart:io';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:troqueles_sw/config/user_type.dart';
-import 'package:troqueles_sw/presentation/screens/home_screen.dart';
-import 'package:troqueles_sw/presentation/screens/accessibility/accessibility_screen.dart';
+import 'package:elite_barber_shop/config/user_type.dart';
+import 'package:elite_barber_shop/presentation/screens/home_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/accessibility/accessibility_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/citas/citas_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/clientes/clientes_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/servicios/servicios_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/barberos/barberos_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/reportes/ingreso_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/reportes/estadisticas_screen.dart';
+import 'package:elite_barber_shop/presentation/screens/reportes/reporte_diario_screen.dart';
 import 'package:go_router/go_router.dart';
 
 class NavigationScreen extends StatefulWidget {
@@ -52,43 +59,43 @@ class _NavigationScreenState extends State<NavigationScreen> {
           PaneItemHeader(header: const Text('Citas y Clientes')),
           PaneItem(
             icon: const Icon(Icons.calendar_month),
-            body: const SizedBox.shrink(),
+            body: const CitasScreen(),
             title: const Text('Citas Programadas'),
           ),
           PaneItem(
             icon: const Icon(Icons.people),
-            body: const SizedBox.shrink(),
+            body: const ClientesScreen(),
             title: const Text('Clientes'),
           ),
           PaneItemHeader(header: const Text('Servicios y Barberos')),
           PaneItem(
             icon: const Icon(Icons.home_repair_service),
-            body: const SizedBox.shrink(),
+            body: const ServiciosScreen(),
             title: const Text('Servicios'),
           ),
           PaneItem(
             enabled: widget.userType != UserType.operario,
             icon: const Icon(Icons.person),
-            body: const SizedBox.shrink(),
+            body: const BarberosScreen(),
             title: const Text('Barberos'),
           ),
           PaneItemHeader(header: const Text('Reportes y Análisis')),
           PaneItem(
             enabled: widget.userType != UserType.operario,
             icon: const Icon(Icons.bar_chart),
-            body: const SizedBox.shrink(),
+            body: const IngresoScreen(),
             title: const Text('Ingresos'),
           ),
           PaneItem(
             enabled: widget.userType != UserType.operario,
             icon: const Icon(Icons.assessment),
-            body: const SizedBox.shrink(),
+            body: const EstadisticasScreen(),
             title: const Text('Estadísticas'),
           ),
           PaneItem(
             enabled: widget.userType != UserType.operario,
             icon: const Icon(Icons.summarize),
-            body: const SizedBox.shrink(),
+            body: const ReporteDiarioScreen(),
             title: const Text('Resumen Diario'),
           ),
           PaneItemHeader(header: const Text('Configuración')),
@@ -131,3 +138,4 @@ class _NavigationScreenState extends State<NavigationScreen> {
     );
   }
 }
+

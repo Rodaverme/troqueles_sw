@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:troqueles_sw/domain/entities/proceso.dart';
+import 'package:elite_barber_shop/domain/entities/proceso.dart';
 import '../../../providers/selection_provider.dart';
 
 import '../../../providers/process_provider.dart'; // procesoProvider
 import '../../../widgets/search/troquel_search_delegate.dart';
 
-import '../../procesos/procesos_screen.dart';
-import 'pages_addtroquel.dart';
+// import '../../procesos/procesos_screen.dart';
+// import 'pages_addtroquel.dart';
 
 class TroquelViewPages extends ConsumerStatefulWidget {
   const TroquelViewPages({super.key});
@@ -36,15 +36,42 @@ class TroquelViewState extends ConsumerState<TroquelViewPages> {
   }
 
   /// Cargar procesos únicamente en estado "enProceso" para esta pantalla.
+  /*
   Future<List<Proceso>> _cargarDatosEnProceso() async {
     final notifier = ref.read(procesoProvider.notifier);
     await notifier.loadProcesos(estado: Estado.enProceso);
     // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
     return notifier.state;
   }
+  */
+
+  Future<List<Proceso>> _cargarDatosEnProceso() async {
+    return [];
+  }
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Troqueles en Proceso'),
+        centerTitle: true,
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.lock, size: 64, color: Colors.grey),
+            const SizedBox(height: 20),
+            const Text(
+              'Esta pantalla requiere conexión a base de datos',
+              style: TextStyle(fontSize: 16, color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    /* Código comentado - requiere BD
     final procesos = ref.watch(procesoProvider);
     final selectedTroquel = ref.watch(selectedTroquelProvider);
 
@@ -135,5 +162,7 @@ class TroquelViewState extends ConsumerState<TroquelViewPages> {
         },
       ),
     );
+    */
   }
 }
+

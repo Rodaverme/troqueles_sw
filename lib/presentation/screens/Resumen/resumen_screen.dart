@@ -4,8 +4,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:troqueles_sw/domain/entities/general_info.dart';
-import 'package:troqueles_sw/presentation/providers/general_provider.dart';
+import 'package:elite_barber_shop/domain/entities/general_info.dart';
+import 'package:elite_barber_shop/presentation/providers/general_provider.dart';
 
 class ResumenScreen extends ConsumerStatefulWidget {
   const ResumenScreen({super.key});
@@ -30,7 +30,27 @@ class _ResumenScreenState extends ConsumerState<ResumenScreen> {
   Widget build(BuildContext context) {
     final asyncRows = ref.watch(generalProvider);
 
-    // 👇 Material ancestor para que Dropdown/TextField funcionen bajo Fluent
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.lock, size: 64, color: Colors.grey),
+          const SizedBox(height: 20),
+          const Text(
+            'Esta pantalla requiere conexión a base de datos',
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/*
+// Código comentado - requiere AsyncValue
+// 👇 Material ancestor para que Dropdown/TextField funcionen bajo Fluent
+class _ResumenScreenHelper {
+  static Widget buildHelperWidget(BuildContext context) {
     return Material(
       type: MaterialType.transparency,
       child: asyncRows.when(
@@ -591,3 +611,6 @@ Widget _legend(BuildContext context, List<LegendItem> items) {
         .toList(),
   );
 }
+    */
+
+

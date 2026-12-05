@@ -1,3 +1,4 @@
+/* PANTALLA DESHABILITADA - Requiere conexión a base de datos 
 // consumos_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -245,3 +246,5 @@ class _ConsumosPageState extends ConsumerState<ConsumosPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 }
+
+*/

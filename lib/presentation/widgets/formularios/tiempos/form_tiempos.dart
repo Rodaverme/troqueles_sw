@@ -1,7 +1,8 @@
+/* WIDGET DESHABILITADO - Requiere conexión a base de datos 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:troqueles_sw/presentation/widgets/forms/Bibliaco/texfields_widgtes.dart';
+import 'package:elite_barber_shop/presentation/widgets/forms/Bibliaco/texfields_widgtes.dart';
 import '../../../../domain/entities/operario.dart';
 import '../../../../domain/entities/tiempos.dart';
 import '../../../../utils/input_decorations.dart';
@@ -287,3 +288,6 @@ class _AddOperariosState extends ConsumerState<AddOperarios> {
     super.dispose();
   }
 }
+
+
+*/

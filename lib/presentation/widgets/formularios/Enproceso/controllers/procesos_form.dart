@@ -1,5 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:troqueles_sw/domain/entities/proceso.dart';
+import 'package:elite_barber_shop/domain/entities/proceso.dart';
 
 class ProcesoFormController {
   final Proceso? initialProceso;
@@ -109,3 +109,4 @@ class ProcesoFormController {
     }
   }
 }
+

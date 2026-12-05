@@ -1,9 +1,7 @@
 // ignore_for_file: constant_identifier_names
 
 import 'package:isar/isar.dart';
-import 'package:troqueles_sw/domain/entities/consumo.dart';
-part 'materiales.g.dart';
-
+// import 'package:elite_barber_shop/domain/entities/consumo.dart';
 @collection
 class Materiales {
   Id? isarId;
@@ -15,8 +13,8 @@ class Materiales {
   final Tipo tipo;
 
   final double conversion;
-  final IsarLink<Consumo> consumo =
-      IsarLink<Consumo>(); // Relación hacia Consumo.
+  // final IsarLink<Consumo> consumo =
+  //     IsarLink<Consumo>(); // Relación hacia Consumo.
 
   Materiales(
       {required this.codigo,
@@ -43,3 +41,5 @@ enum Unidad<String> {
 }
 
 enum Tipo { maderas, cuchillas, escores, gomas, herramientas, prealistamientos,aros }
+
+

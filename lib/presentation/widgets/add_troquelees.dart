@@ -1,6 +1,7 @@
+/* WIDGET DESHABILITADO - Requiere conexión a base de datos 
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/domain/entities/troquel.dart';
+import 'package:elite_barber_shop/domain/entities/troquel.dart';
 import '../providers/troqueles_provider.dart';
 
 class AddTroquelees extends ConsumerStatefulWidget {
@@ -244,3 +245,6 @@ class _AddTroquelesState extends ConsumerState<AddTroquelees> {
     );
   }
 }
+
+
+*/

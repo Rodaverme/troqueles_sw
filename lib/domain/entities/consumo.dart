@@ -1,8 +1,6 @@
 import 'package:isar/isar.dart';
 import 'materiales.dart';
 
-part 'consumo.g.dart';
-
 @collection
 class Consumo {
   Id? isarid;
@@ -24,3 +22,4 @@ class Consumo {
     IsarLinks<Materiales>? materiales,
   }) : materiales = materiales ?? IsarLinks<Materiales>();
 }
+

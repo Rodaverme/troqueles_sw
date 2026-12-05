@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/presentation/providers/theme_provider.dart';
+import 'package:elite_barber_shop/presentation/providers/theme_provider.dart';
 
 class ScaledText extends ConsumerWidget {
   final String text;
@@ -31,3 +31,4 @@ class ScaledText extends ConsumerWidget {
     );
   }
 }
+

@@ -1,10 +1,4 @@
 
-
-import 'dart:io';
-
-import 'package:troqueles_sw/domain/entities/materiales.dart';
-
-abstract class MaterialesRepositories {
-  Future<List<Materiales>> seleccionarArchivoExcel(String sheetName);
-  Future<List<Materiales>> importarTroquelesDesdeExcel(File file, String sheetName);
-}
+// ARCHIVO LEGACY - NO SE USA EN LA DEMO
+// Este archivo fue parte del sistema anterior de base de datos
+// La demo actual utiliza datos ficticios generados en memoria

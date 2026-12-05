@@ -1,8 +1,6 @@
 
 import 'package:isar/isar.dart';
 
-part 'operario.g.dart';
-
 @collection
 class Operario {
   Id? isarId;
@@ -10,3 +8,4 @@ class Operario {
   final String nombre;
   Operario({required this.ficha, required this.nombre});
 }
+

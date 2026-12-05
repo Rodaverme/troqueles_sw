@@ -1,9 +1,4 @@
 import 'package:isar/isar.dart';
-part 'proceso.g.dart';
-
-
-
-
 @collection
 class Proceso {
   Id? isarId;
@@ -34,3 +29,4 @@ class Proceso {
 }
 
 enum Estado { suspendido, enProceso, completado, pendiente }
+

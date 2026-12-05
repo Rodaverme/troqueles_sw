@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
-import 'package:troqueles_sw/presentation/providers/general_provider.dart';
-import 'package:troqueles_sw/domain/entities/general_info.dart';
+import 'package:elite_barber_shop/presentation/providers/general_provider.dart';
+import 'package:elite_barber_shop/domain/entities/general_info.dart';
 
 void copyToClipboard(List<GeneralInfo> data) {
   final buffer = StringBuffer();
@@ -61,6 +61,26 @@ class GeneralInfoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final generalInfoAsync = ref.watch(generalProvider);
 
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.lock, size: 64, color: Colors.grey),
+          const SizedBox(height: 20),
+          const Text(
+            'Esta pantalla requiere conexión a base de datos',
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Datos ficticios: ${generalInfoAsync["totalTiempo"]}',
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+
+    /* Código comentado - requiere AsyncValue
     return generalInfoAsync.when(
       data: (rows) {
         // Evita errores cuando no hay filas.
@@ -121,5 +141,7 @@ class GeneralInfoScreen extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(child: Text('Error: $e')),
     );
+    */
   }
 }
+

@@ -1,6 +1,6 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/presentation/providers/theme_provider.dart';
+import 'package:elite_barber_shop/presentation/providers/theme_provider.dart';
 
 class AccessibilityScreen extends ConsumerWidget {
   const AccessibilityScreen({super.key});
@@ -80,3 +80,4 @@ class AccessibilityScreen extends ConsumerWidget {
     );
   }
 }
+

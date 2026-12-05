@@ -1,7 +1,8 @@
+/* PANTALLA DESHABILITADA - Requiere conexión a base de datos 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/domain/entities/troquel.dart';
-import 'package:troqueles_sw/presentation/providers/troqueles_provider.dart';
+import 'package:elite_barber_shop/domain/entities/troquel.dart';
+import 'package:elite_barber_shop/presentation/providers/troqueles_provider.dart';
 import '../../../../utils/input_decorations.dart';
 
 class PageAddTroquel extends ConsumerStatefulWidget {
@@ -314,3 +315,6 @@ class _PageAddTroquelState extends ConsumerState<PageAddTroquel> {
     );
   }
 }
+
+
+*/

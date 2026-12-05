@@ -1,7 +1,8 @@
+/* WIDGET DESHABILITADO - Requiere conexión a base de datos 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/presentation/providers/consumos_provider_table.dart'
+import 'package:elite_barber_shop/presentation/providers/consumos_provider_table.dart'
     show consumoTablaProvider;
 
 class ConsumosTabla extends ConsumerStatefulWidget {
@@ -115,3 +116,6 @@ class _ConsumoPlanoSource extends DataTableSource {
   @override
   int get selectedRowCount => 0;
 }
+
+
+*/

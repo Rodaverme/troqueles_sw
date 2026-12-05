@@ -1,6 +1,4 @@
 import 'package:isar/isar.dart';
-part 'troquel.g.dart';
-
 @collection
 class Troquel {
   Id? isarId;
@@ -37,3 +35,4 @@ class Troquel {
       this.descripcion,
       this.sector});
 }
+

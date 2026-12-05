@@ -1,7 +1,8 @@
+/* PANTALLA DESHABILITADA - Requiere conexión a base de datos 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:troqueles_sw/presentation/providers/timepos_provider.dart';
-import 'package:troqueles_sw/presentation/widgets/Tablas/tiempos_tabla.dart';
+import 'package:elite_barber_shop/presentation/providers/timepos_provider.dart';
+import 'package:elite_barber_shop/presentation/widgets/Tablas/tiempos_tabla.dart';
 
 class TiemposScreen extends ConsumerStatefulWidget {
   const TiemposScreen({super.key});
@@ -52,3 +53,6 @@ class _TiemposScreenState extends ConsumerState<TiemposScreen> {
     );
   }
 }
+
+
+*/

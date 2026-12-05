@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:troqueles_sw/domain/entities/materiales.dart';
+import 'package:elite_barber_shop/domain/entities/materiales.dart';
 
 import '../../../../utils/input_decorations.dart';
 import '../../forms/Bibliaco/texfields_widgtes.dart';
@@ -91,3 +91,4 @@ class ConsumosForm extends StatelessWidget {
     );
   }
 }
+

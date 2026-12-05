@@ -1,11 +1,12 @@
+/* PANTALLA DESHABILITADA - Requiere conexión a base de datos 
 // lib/presentation/screens/consumos_tiempos/consumos_and_times.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:troqueles_sw/domain/entities/proceso.dart';
-import 'package:troqueles_sw/presentation/providers/materials_provider.dart';
-import 'package:troqueles_sw/presentation/providers/process_provider.dart';
-import 'package:troqueles_sw/presentation/providers/operario_provider.dart';
+import 'package:elite_barber_shop/domain/entities/proceso.dart';
+import 'package:elite_barber_shop/presentation/providers/materials_provider.dart';
+import 'package:elite_barber_shop/presentation/providers/process_provider.dart';
+import 'package:elite_barber_shop/presentation/providers/operario_provider.dart';
 
 import '../../widgets/formularios/tiempos/form_tiempos.dart';
 import '../Troqueles/consumos/consumos_page.dart';
@@ -142,3 +143,6 @@ class _ConsumosAndTimesState extends ConsumerState<ConsumosAndTimes> {
     );
   }
 }
+
+
+*/
